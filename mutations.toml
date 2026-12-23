@@ -1,0 +1,68 @@
+# mutation-ratchet checks itself.
+python_path = ["src"]
+modules = ["mutation_ratchet"]
+
+[groups.config]
+tests = ["tests/test_config.py"]
+
+# These tests start pytest themselves, so each group names only the test that should notice.
+[groups.control]
+tests = ["tests/test_run.py::test_failing_tests_are_a_setup_error"]
+
+[groups.verdict]
+tests = ["tests/test_run.py::test_a_mutant_pytest_cannot_judge_is_not_counted_as_caught"]
+
+[groups.origin]
+tests = ["tests/test_run.py::test_code_loaded_from_outside_the_copy_is_a_setup_error"]
+
+[groups.ratchet]
+tests = ["tests/test_run.py::test_weak_test_is_a_new_blind_spot"]
+
+[[mutations]]
+group = "config"
+file = "src/mutation_ratchet/config.py"
+old = "if len(hits) > 1 and mutation.after is None:"
+new = "if False:"
+why = "An ambiguous line would silently mutate the first match"
+
+[[mutations]]
+group = "config"
+file = "src/mutation_ratchet/config.py"
+old = "lines[index] = indent + mutation.new.strip() + ending"
+new = "lines[index] = mutation.new.strip() + ending"
+why = "Lost indentation breaks the file, and every mutant looks caught"
+
+[[mutations]]
+group = "config"
+file = "src/mutation_ratchet/config.py"
+old = "if stale := sorted(allowed - set(ids)):"
+new = "if stale := []:"
+why = "The list of allowed survivors could keep dead entries"
+
+[[mutations]]
+group = "control"
+file = "src/mutation_ratchet/engine.py"
+old = "if code != 0:"
+new = "if False:"
+why = "Without a green control run, failing tests report every mutant as caught"
+
+[[mutations]]
+group = "verdict"
+file = "src/mutation_ratchet/engine.py"
+old = "outcome = {0: SURVIVED, 1: CAUGHT, None: TIMEOUT}.get(code, UNCLEAR)"
+new = "outcome = {0: SURVIVED, 1: CAUGHT, None: TIMEOUT}.get(code, CAUGHT)"
+why = "A broken pytest run would count as a caught mutant"
+
+[[mutations]]
+group = "origin"
+file = "src/mutation_ratchet/engine.py"
+old = "if not Path(run.stdout.strip()).resolve().is_relative_to(self.root.resolve()):"
+new = "if False:"
+why = "Tests could run against the original code instead of the copy"
+
+[[mutations]]
+group = "ratchet"
+file = "src/mutation_ratchet/cli.py"
+old = "if new := sorted(survivors.keys() - config.allowed_survivors):"
+new = "if new := []:"
+why = "New blind spots would pass"

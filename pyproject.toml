@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mutation-ratchet"
+version = "0.1.0"
+description = "Hand-picked mutation testing with a ratchet: no blind spot may be added."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "mypy>=1.10", "ruff>=0.6"]
+
+[project.scripts]
+mutation-ratchet = "mutation_ratchet.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mutation_ratchet"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+
+[tool.ruff]
+line-length = 120

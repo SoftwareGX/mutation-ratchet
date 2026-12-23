@@ -1,0 +1,18 @@
+modules = ["shop"]
+
+[groups.prices]
+tests = ["tests/test_shop.py"]
+
+[[mutations]]
+group = "prices"
+file = "shop.py"
+old = "if total >= 50:"
+new = "if total > 50:"
+why = "An order of exactly 50 euros would pay for shipping"
+
+[[mutations]]
+group = "prices"
+file = "shop.py"
+old = "return total * 0.9"
+new = "return total"
+why = "Regular customers would lose their discount"
